@@ -38,7 +38,7 @@ PostgreSQL
 src/
 ├── api/         axios instance (+ JWT interceptors)
 ├── context/     Auth, Theme, Currency
-├── components/  layout (Sidebar, MobileNav), UI primitives, charts
+├── components/  layout/ (AppLayout, AuthLayout, Sidebar, MobileNav, ThemeToggle, navItems) · ui/ (Button, Card, StatCard, Input/Select, Modal, EmptyState, PageHeader) · charts (Phase 5)
 ├── pages/       Login, Register, Forgot/Reset, Dashboard, Income, Expenses, Budgets, Reports, Settings
 └── utils/       currency and date formatting
 ```

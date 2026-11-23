@@ -18,3 +18,19 @@
 - PostgreSQL service must be started and the `expense_tracker` database created before `migrate` (see README).
 
 **Next:** Phase 2 — UI shell (layout, sidebar, mobile nav, theme toggle, shared components).
+
+## 2026-11-23 — Phase 2: UI shell and design system
+
+**Built**
+- `ThemeContext`: light/dark mode, saved in localStorage, defaults to the OS setting; Tailwind `dark` class on `<html>`.
+- Shared UI components (`src/components/ui`): Button (variants, sizes, loading state), Card, StatCard, Input/Select (label + error, react-hook-form ready), Modal (Escape/backdrop close, bottom sheet on mobile), EmptyState, PageHeader. Toasts via react-hot-toast.
+- Layout (`src/components/layout`): desktop sidebar (≥1024px), mobile/tablet top bar + bottom tab bar, AuthLayout for auth screens; nav items defined once in `navItems.js`.
+- Pages: dashboard layout preview, placeholders for Income/Expenses/Budgets/Reports/Settings, static Login/Register/Forgot-password forms, 404.
+- Routing: `/` → `/dashboard`; auth routes under AuthLayout, app routes under AppLayout.
+
+**Decisions**
+- Bottom tab bar (not a hamburger drawer) on mobile so every section is one tap away.
+- Inter font from Google Fonts; emerald primary colour tokens defined in `index.css` (`@theme`).
+- Added `lucide-react` (icons) and `clsx` (conditional class names).
+
+**Next:** Phase 3 — Authentication (register, login, logout, JWT refresh, forgot/reset password, protected routes).
