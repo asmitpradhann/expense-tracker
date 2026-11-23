@@ -1,12 +1,14 @@
 import clsx from 'clsx'
 import { LogOut } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
 import { navItems } from './navItems'
 
 /** Desktop sidebar (≥ lg). Hidden on smaller screens, where MobileNav is used. */
 export default function Sidebar() {
+  const { user, logout } = useAuth()
   return (
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex dark:border-slate-800 dark:bg-slate-900">
       <div className="px-2">
@@ -33,9 +35,15 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div className="flex items-center justify-between border-t border-slate-200 px-2 pt-4 dark:border-slate-800">
-        {/* Logout is wired to the auth API in Phase 3 */}
-        <button className="flex items-center gap-2 text-sm text-slate-500 hover:text-red-600 dark:text-slate-400">
+      <div className="border-t border-slate-200 px-2 pt-4 dark:border-slate-800">
+        <p className="truncate text-sm font-medium">{user?.full_name || 'My account'}</p>
+        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
+      </div>
+      <div className="mt-3 flex items-center justify-between px-2">
+        <button
+          onClick={logout}
+          className="flex items-center gap-2 text-sm text-slate-500 hover:text-red-600 dark:text-slate-400"
+        >
           <LogOut className="size-4" />
           Log out
         </button>
