@@ -12,6 +12,7 @@ import Settings from './pages/Settings'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
+import ResetPassword from './pages/auth/ResetPassword'
 
 export default function App() {
   return (
@@ -24,6 +25,11 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
           </Route>
+        </Route>
+
+        {/* Reachable whether signed in or not (opened from the email link) */}
+        <Route element={<AuthLayout />}>
+          <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
         </Route>
 
         {/* Signed-in only */}
