@@ -34,3 +34,19 @@
 - Added `lucide-react` (icons) and `clsx` (conditional class names).
 
 **Next:** Phase 3 — Authentication (register, login, logout, JWT refresh, forgot/reset password, protected routes).
+
+## 2026-11-24 — Phase 3: Authentication
+
+**Built**
+- Backend (`accounts`): register (returns tokens so users are logged in immediately), email login (case-insensitive), token refresh with rotation, logout (blacklists refresh token), `me` (GET/PATCH), forgot password + reset confirm using Django's token generator. 13 pytest tests.
+- Frontend: `AuthContext` (restores session on reload, login/register/logout), axios interceptor that refreshes the access token once on 401 and retries, `ProtectedRoute` / `GuestRoute`, Login/Register/Forgot/Reset pages with react-hook-form + zod validation and server error mapping; logout in sidebar and mobile top bar; user name/email in sidebar.
+
+**Decisions**
+- Access token kept in memory only; refresh token in localStorage so sessions survive reloads (trade-off accepted for an SPA; access token lifetime kept short at 30 min).
+- Password reset always returns the same message, so the endpoint can't be used to discover registered emails.
+- Reset page is reachable while signed in or out.
+
+**Verified**
+- `pytest`: 13 passed. Manual end-to-end against the dev server: register → CORS preflight → login → `me` → reset email printed to console.
+
+**Next:** Phase 4 — Income & Expense management.
