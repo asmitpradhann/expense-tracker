@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 
 
 def health(request):
@@ -11,5 +11,6 @@ def health(request):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
-    # App routes (auth, incomes, expenses, budgets, reports) are added in later phases.
+    path("api/auth/", include("accounts.urls")),
+    # incomes, expenses, budgets and reports routes are added in later phases.
 ]
