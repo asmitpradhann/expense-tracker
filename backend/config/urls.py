@@ -13,5 +13,6 @@ urlpatterns = [
     path("api/health/", health, name="health"),
     path("api/auth/", include("accounts.urls")),
     path("api/", include("transactions.urls")),
-    # budgets and reports routes are added in later phases.
+    path("api/", include("reports.urls")),
+    # budgets routes are added in Phase 6.
 ]

@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from django.utils import timezone
+
 import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
@@ -30,7 +32,7 @@ def expense_payload(**overrides):
     data = {
         "category": "food",
         "amount": "12.50",
-        "date": str(date.today()),
+        "date": str(timezone.localdate()),
         "payment_method": "cash",
         "description": "Lunch",
     }
@@ -50,7 +52,7 @@ def test_create_expense_belongs_to_current_user(api, alice):
 def test_create_income(api, alice):
     res = api.post(
         "/api/incomes/",
-        {"source": "salary", "amount": "3000", "date": str(date.today())},
+        {"source": "salary", "amount": "3000", "date": str(timezone.localdate())},
         format="json",
     )
     assert res.status_code == 201
@@ -59,7 +61,7 @@ def test_create_income(api, alice):
 
 
 def test_update_and_delete_expense(api, alice):
-    exp = Expense.objects.create(user=alice, category="food", amount=10, date=date.today())
+    exp = Expense.objects.create(user=alice, category="food", amount=10, date=timezone.localdate())
     res = api.patch(f"/api/expenses/{exp.id}/", {"amount": "25.00"}, format="json")
     assert res.status_code == 200
     exp.refresh_from_db()
@@ -76,8 +78,8 @@ def test_requires_login(db):
 # --- Users only see their own records ---
 
 def test_user_cannot_see_or_change_other_users_records(api, bob):
-    other = Expense.objects.create(user=bob, category="food", amount=99, date=date.today())
-    other_income = Income.objects.create(user=bob, source="salary", amount=500, date=date.today())
+    other = Expense.objects.create(user=bob, category="food", amount=99, date=timezone.localdate())
+    other_income = Income.objects.create(user=bob, source="salary", amount=500, date=timezone.localdate())
 
     assert api.get("/api/expenses/").data["count"] == 0
     assert api.get("/api/incomes/").data["count"] == 0
@@ -104,7 +106,7 @@ def test_invalid_category_rejected(api):
 
 
 def test_invalid_income_source_rejected(api):
-    res = api.post("/api/incomes/", {"source": "lottery", "amount": "5", "date": str(date.today())}, format="json")
+    res = api.post("/api/incomes/", {"source": "lottery", "amount": "5", "date": str(timezone.localdate())}, format="json")
     assert res.status_code == 400
 
 
@@ -116,8 +118,9 @@ def test_invalid_date_rejected(api, bad_date):
 
 
 def test_future_date_rejected(api):
-    tomorrow = str(date.today() + timedelta(days=1))
-    res = api.post("/api/expenses/", expense_payload(date=tomorrow), format="json")
+    # one day of slack is allowed for timezones ahead of UTC, so use 2 days ahead
+    future = str(timezone.localdate() + timedelta(days=2))
+    res = api.post("/api/expenses/", expense_payload(date=future), format="json")
     assert res.status_code == 400
     assert "date" in res.data
 
@@ -131,7 +134,7 @@ def test_user_field_cannot_be_overridden(api, alice, bob):
 # --- Filters, search, total ---
 
 def test_filters_search_and_total(api, alice, bob):
-    today = date.today()
+    today = timezone.localdate()
     Expense.objects.create(user=alice, category="food", amount=10, date=today, description="Pizza night")
     Expense.objects.create(user=alice, category="food", amount=5, date=today - timedelta(days=40))
     Expense.objects.create(user=alice, category="transport", amount=20, date=today, payment_method="card")

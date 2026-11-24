@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.utils import timezone
@@ -16,7 +17,10 @@ class TransactionSerializerMixin(serializers.Serializer):
     )
 
     def validate_date(self, value):
-        if value > timezone.localdate():
+        # The server runs in UTC but users can be ahead of UTC (e.g. Nepal is UTC+5:45),
+        # so "today" for them can be "tomorrow" for the server. Allow one day of slack;
+        # the frontend form already blocks future dates using the user's own clock.
+        if value > timezone.localdate() + timedelta(days=1):
             raise serializers.ValidationError("Date cannot be in the future.")
         return value
 
