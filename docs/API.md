@@ -41,7 +41,7 @@ Both are standard REST resources, scoped to the logged-in user (another user's r
 - Expense: `category` (`food` · `transport` · `shopping` · `bills` · `education` · `entertainment` · `health` · `other`), `amount`, `date`, `payment_method` (`cash` · `card` · `bank_transfer` · `mobile_wallet` · `other`, default `cash`), `description?`
 - Read-only extras: `id`, `source_display` / `category_display` / `payment_method_display`, `created_at`, `updated_at`
 
-**Validation:** `amount` > 0 (max 2 decimals); `date` must be a real date and not in the future; choice fields must be one of the values above; `description` ≤ 255 chars.
+**Validation:** `amount` > 0 (max 2 decimals); `date` must be a real date and not in the future (the server allows 1 day of slack for timezones ahead of UTC); choice fields must be one of the values above; `description` ≤ 255 chars.
 
 **Query parameters (list)**
 | Param | Example | Notes |
@@ -54,4 +54,28 @@ Both are standard REST resources, scoped to the logged-in user (another user's r
 | `ordering` | `?ordering=-amount` | `date`, `amount`, `created_at` (prefix `-` for descending); default newest first |
 | `page` | `?page=2` | |
 
-Planned: `dashboard/summary/` (Phase 5), `budgets/` (Phase 6), `reports/` (Phase 7).
+## Dashboard
+| Method | Path | Description |
+|---|---|---|
+| GET | `/dashboard/summary/` | Everything the dashboard shows, calculated from the user's records on every request |
+
+Response:
+```json
+{
+  "total_income": "2500.00",          // all time
+  "total_expenses": "420.50",
+  "balance": "2079.50",               // income - expenses, all time
+  "this_month": { "month": "2026-11", "income": "2500.00", "expenses": "420.50", "savings": "2079.50" },
+  "recent_transactions": [            // newest 5, incomes and expenses mixed
+    { "id": 3, "type": "expense", "label": "Bills", "amount": "300.00", "date": "2026-11-24", "description": "" }
+  ],
+  "category_breakdown": [             // this month's expenses per category, biggest first
+    { "category": "bills", "label": "Bills", "total": "300.00" }
+  ],
+  "monthly_trend": [                  // last 6 months incl. this one, oldest first; empty months are 0
+    { "month": "2026-06", "label": "Jun 2026", "income": "0.00", "expenses": "0.00", "savings": "0.00" }
+  ]
+}
+```
+
+Planned: `budgets/` (Phase 6), `reports/` (Phase 7).

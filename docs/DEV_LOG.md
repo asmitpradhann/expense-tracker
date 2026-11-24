@@ -67,3 +67,19 @@
 - `pytest`: 29 passed (CRUD, other-user 404s, amount/category/date validation, filters, search, total). Frontend builds and lints.
 
 **Next:** Phase 5 — Dashboard (summary endpoint + charts).
+
+## 2026-11-24 — Phase 5: Dashboard
+
+**Built**
+- Backend (`reports`): `GET /api/dashboard/summary/` — all-time totals and balance, this month's income/expenses/savings, 5 most recent transactions (incomes + expenses mixed), this month's spending by category, and a 6-month income vs expense trend (empty months filled with 0). Everything is aggregated in the database on each request. 7 new tests (36 total), including "edit/delete changes the totals" and "other users' data is never counted".
+- Frontend: Recharts. `MonthlyTrendChart` (grouped bars, income vs expenses, legend + hover tooltip) and `CategoryChart` (horizontal bars, biggest first, with a small table of amount and % underneath). Dashboard page now shows real stat cards, both charts, and the recent transactions list with links to the Income/Expenses pages.
+
+**Decisions**
+- Chart colors: income = blue, expenses = orange in every chart (checked with a colour-blind/contrast validator in light and dark mode). Green/red stay for amounts in text.
+- Category breakdown uses horizontal bars instead of a pie chart: easier to compare and the labels always fit.
+- Fixed a timezone bug from Phase 4: the server runs in UTC, so users ahead of UTC (e.g. Nepal, UTC+5:45) could get "date in the future" for today's date just after midnight. The API now allows 1 day of slack; the form still blocks future dates using the user's own clock.
+
+**Verified**
+- `pytest`: 36 passed. Manual API check with sample data against the dev server. Frontend builds; not yet checked in a real browser.
+
+**Next:** Phase 6 — Budgets.
