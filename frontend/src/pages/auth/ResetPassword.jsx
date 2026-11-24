@@ -43,8 +43,8 @@ export default function ResetPassword() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Choose a new password</h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Pick something strong that you don&apos;t use elsewhere.</p>
+      <h1 className="text-xl font-bold">Choose a new password</h1>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Pick something strong that you don&apos;t use elsewhere.</p>
       <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         {error && (
           <Alert>

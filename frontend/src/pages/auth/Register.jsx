@@ -46,8 +46,8 @@ export default function Register() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Create your account</h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Start tracking your money in minutes.</p>
+      <h1 className="text-xl font-bold">Create your account</h1>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Start tracking your money in minutes.</p>
       <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Alert>{error}</Alert>
         <Input label="Full name" autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
@@ -77,7 +77,7 @@ export default function Register() {
           Create account
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
         Already have an account?{' '}
         <Link to="/login" className="font-medium text-primary-600 hover:underline">
           Log in

@@ -1,42 +1,37 @@
-import { X } from 'lucide-react'
 import { useEffect } from 'react'
 
-/** Accessible modal dialog: closes on Escape or backdrop click; full-width sheet on mobile. */
 export default function Modal({ open, onClose, title, children, footer }) {
+  // close when Escape is pressed
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose()
     }
+    document.addEventListener('keydown', handleKey)
+    return () => document.removeEventListener('keydown', handleKey)
   }, [open, onClose])
 
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-slate-900/50" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:max-w-lg sm:rounded-2xl dark:bg-slate-900"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-            aria-label="Close"
-          >
-            <X className="size-5" />
+          <button onClick={onClose} className="text-2xl leading-none text-gray-500 hover:text-gray-800" aria-label="Close">
+            &times;
           </button>
         </div>
-        {children}
-        {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
+        <div className="p-4">{children}</div>
+        {footer && (
+          <div className="flex justify-end gap-2 border-t border-gray-200 px-4 py-3 dark:border-gray-700">{footer}</div>
+        )}
       </div>
     </div>
   )

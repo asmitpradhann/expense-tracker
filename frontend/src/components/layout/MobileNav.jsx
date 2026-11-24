@@ -1,53 +1,53 @@
-import clsx from 'clsx'
-import { LogOut } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
 import { navItems } from './navItems'
 
-/** Top bar shown below lg: logo, theme toggle and logout. */
-export function MobileTopBar() {
-  const { logout } = useAuth()
+// top bar with a menu button, only shown on small screens
+export default function MobileNav() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { user, logout } = useAuth()
+
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
-      <Logo />
-      <div className="flex items-center gap-1">
-        <ThemeToggle />
+    <header className="sticky top-0 z-30 bg-gray-800 text-gray-200 lg:hidden">
+      <div className="flex items-center justify-between px-4 py-3 text-white">
+        <Logo />
         <button
-          onClick={logout}
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-red-600 dark:text-slate-400 dark:hover:bg-slate-800"
-          aria-label="Log out"
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="rounded border border-gray-600 px-3 py-1 text-sm"
+          aria-expanded={menuOpen}
         >
-          <LogOut className="size-5" />
+          {menuOpen ? 'Close' : 'Menu'}
         </button>
       </div>
-    </header>
-  )
-}
 
-/** Bottom tab bar shown below lg. */
-export function MobileTabBar() {
-  return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden dark:border-slate-800 dark:bg-slate-900"
-      aria-label="Main"
-    >
-      {navItems.map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          className={({ isActive }) =>
-            clsx(
-              'flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium sm:text-xs',
-              isActive ? 'text-primary-600 dark:text-primary-500' : 'text-slate-500 dark:text-slate-400',
-            )
-          }
-        >
-          <Icon className="size-5" />
-          <span className="truncate">{label}</span>
-        </NavLink>
-      ))}
-    </nav>
+      {menuOpen && (
+        <nav className="border-t border-gray-700 pb-3">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                'block px-4 py-2 ' + (isActive ? 'bg-blue-600 text-white' : 'hover:bg-gray-700')
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <div className="mt-2 flex items-center justify-between border-t border-gray-700 px-4 pt-3 text-sm">
+            <span className="truncate text-gray-400">{user?.email}</span>
+            <div className="flex items-center gap-3">
+              <ThemeToggle className="text-gray-300" />
+              <button onClick={logout} className="rounded bg-gray-700 px-3 py-1 hover:bg-red-600">
+                Logout
+              </button>
+            </div>
+          </div>
+        </nav>
+      )}
+    </header>
   )
 }

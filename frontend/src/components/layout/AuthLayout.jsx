@@ -2,19 +2,17 @@ import { Outlet } from 'react-router-dom'
 import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
 
-/** Centered card layout for login / register / password reset pages. */
+// layout for login / register / password pages
 export default function AuthLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4">
+      <div className="mb-4 text-blue-600 dark:text-blue-400">
         <Logo />
-        <ThemeToggle />
-      </header>
-      <main className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8 dark:bg-slate-900 dark:ring-slate-800">
-          <Outlet />
-        </div>
-      </main>
+      </div>
+      <div className="w-full max-w-sm rounded border border-gray-300 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
+        <Outlet />
+      </div>
+      <ThemeToggle className="mt-4 text-gray-500" />
     </div>
   )
 }

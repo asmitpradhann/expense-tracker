@@ -40,8 +40,8 @@ export default function Login() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Welcome back</h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Log in to manage your finances.</p>
+      <h1 className="text-xl font-bold">Welcome back</h1>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Log in to manage your finances.</p>
       <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Alert>{error}</Alert>
         <Input
@@ -68,7 +68,7 @@ export default function Login() {
           Log in
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
         No account?{' '}
         <Link to="/register" className="font-medium text-primary-600 hover:underline">
           Create one
