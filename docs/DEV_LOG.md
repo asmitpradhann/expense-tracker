@@ -50,3 +50,20 @@
 - `pytest`: 13 passed. Manual end-to-end against the dev server: register → CORS preflight → login → `me` → reset email printed to console.
 
 **Next:** Phase 4 — Income & Expense management.
+
+## 2026-11-24 — Phase 4: Income & Expense management
+
+**Built**
+- Backend (`transactions`): `Income` and `Expense` models (choices for source/category/payment method, `Decimal(12,2)` amounts, index on user+date), serializers with validation, user-scoped viewsets with search, filters (type, payment method, date range, amount range), ordering, pagination and a filtered `total`. Registered in Django admin. 16 new tests (29 total).
+- Frontend: one shared `TransactionsPage` used by Income and Expenses (config decides labels/fields): filter bar with debounced search, table on desktop / list on phones, record count + total, Previous/Next pagination, add/edit modal (react-hook-form + zod), delete confirmation.
+- UI restyle (requested): plainer "hand-made" look — system font, blue primary, 1px gray borders, small radius, no shadows/icon tiles, dark sidebar, "Menu" button navigation on mobile instead of the bottom tab bar. Removed `lucide-react` and Google Fonts.
+
+**Decisions**
+- Future dates are rejected (you record money that has already moved).
+- `total` comes from the database for all filtered records, so it's correct across pages.
+- The `user` is always taken from the token; sending a `user` field is ignored.
+
+**Verified**
+- `pytest`: 29 passed (CRUD, other-user 404s, amount/category/date validation, filters, search, total). Frontend builds and lints.
+
+**Next:** Phase 5 — Dashboard (summary endpoint + charts).
