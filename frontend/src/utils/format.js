@@ -22,3 +22,21 @@ export function todayISO() {
   const day = String(now.getDate()).padStart(2, '0')
   return `${now.getFullYear()}-${month}-${day}`
 }
+
+// current month as "YYYY-MM"
+export function currentMonth() {
+  return todayISO().slice(0, 7)
+}
+
+// shiftMonth("2026-01", -1) -> "2025-12"
+export function shiftMonth(month, amount) {
+  const [y, m] = month.split('-').map(Number)
+  const d = new Date(y, m - 1 + amount, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+// "2026-11" -> "November 2026"
+export function formatMonth(month) {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+}
