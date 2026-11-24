@@ -83,3 +83,20 @@
 - `pytest`: 36 passed. Manual API check with sample data against the dev server. Frontend builds; not yet checked in a real browser.
 
 **Next:** Phase 6 — Budgets.
+
+## 2026-11-24 — Phase 6: Budgets
+
+**Built**
+- Backend (`budgets`): `Budget` model (user, month = 1st of month, category or "" for overall, amount; unique per user+month+category). CRUD API with `YYYY-MM` months, `status` endpoint (spent / remaining / percent / state per budget), and `copy` endpoint to bring budgets from one month to another. Admin registered. 15 new tests (51 total).
+- Frontend: Budgets page with month picker (Prev / Next / month input / "This month"), overall budget + category budgets with progress bars that show state as text as well as colour (OK / Warning / Over budget), add/edit/delete, and "Copy from <previous month>" when a month has no budgets.
+- Warnings: dashboard shows red/yellow boxes for budgets that are over or close to the limit this month; saving an expense shows a toast if its category or the overall budget for that month is now at warning/exceeded.
+
+**Decisions**
+- Monthly reset is by design: budgets are stored per month, so there's no scheduled job. The copy button avoids re-typing them every month.
+- Thresholds: warning from 80%, exceeded above 100% (spending exactly the budget is a warning, not over).
+- Overall budget is stored as category "" rather than NULL so the database unique constraint works.
+
+**Verified**
+- `pytest`: 51 passed (CRUD, duplicates, validation, status numbers/states, month reset, other users excluded, copy). Frontend builds.
+
+**Next:** Phase 7 — Reports & analytics.

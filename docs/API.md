@@ -78,4 +78,30 @@ Response:
 }
 ```
 
-Planned: `budgets/` (Phase 6), `reports/` (Phase 7).
+## Budgets (`/budgets/`)
+A budget is a spending limit for **one calendar month**. `category: ""` is the overall budget (all expenses); otherwise one of the expense categories. Each new month starts with no budgets (monthly reset); use `copy` to bring last month's forward.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/budgets/?month=2026-11` | List budgets (all months if `month` is omitted). Not paginated |
+| POST | `/budgets/` | `{month: "YYYY-MM", category: "" \| "<category>", amount}` → `201` |
+| GET / PATCH / PUT / DELETE | `/budgets/<id>/` | Retrieve / update / delete |
+| GET | `/budgets/status/?month=2026-11` | Spending vs budget (default: current month) |
+| POST | `/budgets/copy/` | `{from_month, to_month}` → `{copied, skipped}`; budgets already in `to_month` are kept |
+
+**Validation:** amount > 0; month must be `YYYY-MM`; category must be `""` or a valid expense category; only one budget per month + category (`400` with a `category` error otherwise).
+
+**Status response**
+```json
+{
+  "month": "2026-11",
+  "warning_percent": 80,
+  "budgets": [
+    { "id": 4, "category": "food", "category_display": "Food", "amount": "100.00",
+      "spent": "125.00", "remaining": "-25.00", "percent": 125.0, "state": "exceeded" }
+  ]
+}
+```
+`state`: `ok` (< 80%), `warning` (80–100%), `exceeded` (> 100%). The overall budget's `spent` is all expenses in the month.
+
+Planned: `reports/` (Phase 7).
