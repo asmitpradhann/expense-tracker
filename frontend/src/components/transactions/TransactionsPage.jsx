@@ -100,6 +100,7 @@ export default function TransactionsPage({ config }) {
     }
     setFormOpen(false)
     loadData()
+    if (config.afterSave) config.afterSave(values)
   }
 
   const handleDelete = async () => {

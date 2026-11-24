@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { budgetsApi } from '../api/budgets'
 import api, { parseApiError } from '../api/client'
+import BudgetWarnings from '../components/budgets/BudgetWarnings'
 import CategoryChart from '../components/charts/CategoryChart'
 import MonthlyTrendChart from '../components/charts/MonthlyTrendChart'
 import Card from '../components/ui/Card'
@@ -16,6 +18,7 @@ export default function Dashboard() {
   const money = (value) => formatMoney(value, currency)
 
   const [data, setData] = useState(null)
+  const [budgets, setBudgets] = useState([])
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -23,6 +26,11 @@ export default function Dashboard() {
       .get('/dashboard/summary/')
       .then((res) => setData(res.data))
       .catch((err) => setError(parseApiError(err).message))
+    // budget warnings are optional, so ignore errors here
+    budgetsApi
+      .status()
+      .then((res) => setBudgets(res.budgets))
+      .catch(() => {})
   }, [])
 
   if (error) {
@@ -53,6 +61,8 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title="Dashboard" description={`Hi ${user?.full_name || 'there'}, here is your summary.`} />
+
+      <BudgetWarnings budgets={budgets} money={money} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total Income" value={money(data.total_income)} color="green" />
