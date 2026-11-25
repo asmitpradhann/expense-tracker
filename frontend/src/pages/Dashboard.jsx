@@ -4,7 +4,7 @@ import { budgetsApi } from '../api/budgets'
 import api, { parseApiError } from '../api/client'
 import BudgetWarnings from '../components/budgets/BudgetWarnings'
 import CategoryChart from '../components/charts/CategoryChart'
-import MonthlyTrendChart from '../components/charts/MonthlyTrendChart'
+import IncomeExpenseChart from '../components/charts/IncomeExpenseChart'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
@@ -82,7 +82,10 @@ export default function Dashboard() {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card title="Income vs Expenses (last 6 months)" className="lg:col-span-3">
           {hasTrendData ? (
-            <MonthlyTrendChart data={data.monthly_trend} formatMoney={money} />
+            <IncomeExpenseChart
+              data={data.monthly_trend.map((m) => ({ ...m, label: m.label.split(' ')[0], fullLabel: m.label }))}
+              formatMoney={money}
+            />
           ) : (
             <EmptyState title="No data yet" message="Add some income and expenses to see the chart." />
           )}
