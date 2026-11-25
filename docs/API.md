@@ -5,6 +5,22 @@ Base URL (development): `http://localhost:8000/api`
 All endpoints require `Authorization: Bearer <access token>` unless marked **public**.
 Access tokens last 30 minutes; refresh tokens last 7 days and rotate on each refresh.
 
+## Errors (all endpoints)
+Every error is JSON:
+
+| Status | Body | When |
+|---|---|---|
+| `400` | `{"<field>": ["message", ...]}` or `{"detail": "..."}` | Validation failed — field errors use the field's name (`amount`, `date`, `password`, …) |
+| `401` | `{"detail": "..."}` | Missing / expired / invalid token, or wrong login |
+| `404` | `{"detail": "Not found."}` | Record doesn't exist **or belongs to another user**; unknown `/api/` URL |
+| `409` | `{"detail": "This conflicts with data that already exists..."}` | Rare database conflict (e.g. two identical budgets created at the same moment) |
+| `429` | `{"detail": "Too many attempts. Please wait N seconds and try again."}` | Rate limit hit |
+| `500` | `{"detail": "Something went wrong on our side. Please try again."}` | Unexpected server error (details go to the server log only) |
+
+**Rate limits** (per IP address): login 10/minute · register 10/hour · password reset (request + confirm together) 5/hour. Set `NUM_PROXIES=1` in production on Render so the real client IP is used.
+
+**Amounts** (incomes, expenses, budgets): greater than 0, at most 1,000,000,000, at most 2 decimal places. **Dates**: not before 2000-01-01.
+
 ## Health
 | Method | Path | Auth | Description |
 |---|---|---|---|

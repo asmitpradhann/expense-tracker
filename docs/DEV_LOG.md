@@ -136,3 +136,21 @@
 - `pytest`: 73 passed. Frontend builds; not yet checked in a real browser.
 
 **Next:** Phase 9 — Validation & error handling pass.
+
+## 2026-11-25 — Phase 9: Validation & error handling
+
+**Built**
+- Backend: custom DRF exception handler — unexpected errors return JSON 500 with a generic message (details only in the server log), database conflicts return 409, rate-limit errors get a friendly "Too many attempts. Please wait N seconds" message; JSON 404 for unknown `/api/` URLs; console logging config.
+- Rate limits with `ScopedRateThrottle`: login 10/min, register 10/hour, password reset 5/hour (per IP). `NUM_PROXIES` setting for Render.
+- Shared `AmountField` (incomes, expenses, budgets): > 0, ≤ 1,000,000,000, ≤ 2 decimals, friendly messages. Dates/months must be 2000 or later.
+- Frontend: same amount/date rules in the zod forms (shared `amountField`), description `maxLength`, date input `min`. `ErrorBoundary` (whole app + per page, resets when you change page) shows "Something went wrong" instead of a blank screen. `OfflineBanner` when the browser loses connection. Axios 15 s timeout. `parseApiError` handles timeouts, no connection, non-JSON 5xx, 403, 404.
+- `tests/conftest.py` clears the cache before each test so rate-limit counters don't leak between tests. 14 new tests (87 total).
+
+**Already in place (checked)**
+- Double submits: every submit/delete button is disabled while its request is running.
+- Users can only reach their own data (404 otherwise) — covered by tests since Phase 4.
+
+**Verified**
+- `pytest`: 87 passed. Frontend builds; not yet checked in a real browser.
+
+**Next:** Phase 10 — Testing (frontend tests with Vitest + React Testing Library, Postman collection, full manual run-through).
