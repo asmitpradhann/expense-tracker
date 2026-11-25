@@ -117,3 +117,22 @@
 - `pytest`: 61 passed. Live check against the dev server (weekly report + "range too long" error). Frontend builds; not checked in a real browser yet.
 
 **Next:** Phase 8 — Settings (profile, change password, currency, delete account).
+
+## 2026-11-25 — Phase 8: Settings
+
+**Built**
+- Backend (`accounts`): `change-password` (checks current password, logs out all other devices, returns new tokens for this one), `delete-account` (needs password; deletes the user and all their data), `currencies` list (15 currencies) and currency validation on `PATCH /auth/me/`. Password reset now also logs out every device. 12 new tests (73 total).
+- Frontend: Settings page with Profile (name, read-only email, currency dropdown with a live example — changing it updates amounts on every page), Change Password, Appearance (dark mode checkbox), and a red Delete Account section (modal needs password + typing DELETE).
+
+**Bugs found and fixed**
+- Password-strength errors came back as general `non_field_errors` on register / reset / change password, so forms couldn't show them under the password box. They are now attached to the password field.
+- After deleting an account, an old refresh token made `/auth/refresh/` crash with a 500 (user not found). Tokens are now blacklisted before the user is deleted, so it returns 401.
+
+**Decisions**
+- Delete account uses `POST` with the password in the body (simpler than a DELETE request with a body).
+- Already-issued access tokens stay valid up to 30 minutes after a password change; refresh tokens stop working immediately.
+
+**Verified**
+- `pytest`: 73 passed. Frontend builds; not yet checked in a real browser.
+
+**Next:** Phase 9 — Validation & error handling pass.

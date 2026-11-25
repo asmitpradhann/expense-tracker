@@ -18,14 +18,19 @@ Access tokens last 30 minutes; refresh tokens last 7 days and rotate on each ref
 | POST | `/auth/refresh/` | public | `refresh` | `200` `{access, refresh}` (old refresh is blacklisted) |
 | POST | `/auth/logout/` | ✅ | `refresh` | `205` — refresh token blacklisted |
 | GET | `/auth/me/` | ✅ | — | `{id, email, full_name, currency, date_joined}` |
-| PATCH | `/auth/me/` | ✅ | `full_name?`, `currency?` | updated profile (email is read-only) |
+| PATCH | `/auth/me/` | ✅ | `full_name?`, `currency?` | updated profile (email is read-only; currency must be in `/auth/currencies/`) |
+| POST | `/auth/change-password/` | ✅ | `current_password`, `new_password` | `200` `{detail, access, refresh}` — all old refresh tokens (every device) are blacklisted; use the new tokens · `400` wrong current / weak / same password |
+| POST | `/auth/delete-account/` | ✅ | `password` | `204` — deletes the user and all their incomes, expenses and budgets; tokens are blacklisted · `400` wrong password |
+| GET | `/auth/currencies/` | public | — | `[{code, name}]` — currencies allowed for `currency` in `PATCH /auth/me/` |
 | POST | `/auth/password-reset/` | public | `email` | always `200` (doesn't reveal whether the email exists); emails a link `FRONTEND_URL/reset-password/<uid>/<token>` |
 | POST | `/auth/password-reset/confirm/` | public | `uid`, `token`, `new_password` | `200` · `400` invalid/expired/used link or weak password |
 
 **Notes**
 - Emails are stored and matched in lowercase.
 - Passwords go through Django's validators (min 8 chars, not common, not all numbers, not similar to email/name) and are stored hashed.
-- Reset links stop working once the password changes.
+- Reset links stop working once the password changes. A successful reset also logs out every device.
+- Password errors are returned on the password field (`password` / `new_password`), not as general errors.
+- After a password change, access tokens already issued stay valid until they expire (max 30 min); refresh tokens stop working immediately.
 
 ## Income (`/incomes/`) and Expenses (`/expenses/`)
 Both are standard REST resources, scoped to the logged-in user (another user's record → `404`).
