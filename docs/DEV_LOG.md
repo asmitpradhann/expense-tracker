@@ -100,3 +100,20 @@
 - `pytest`: 51 passed (CRUD, duplicates, validation, status numbers/states, month reset, other users excluded, copy). Frontend builds.
 
 **Next:** Phase 7 — Reports & analytics.
+
+## 2026-11-25 — Phase 7: Reports & analytics
+
+**Built**
+- Backend: `GET /api/reports/` with `period` (daily / weekly / monthly) and a date range. Returns totals (income, expenses, savings, savings rate, average spending per period), a series with every period filled in (income, expenses, savings, running total saved), spending by category and income by source with percentages. 10 new tests (61 total).
+- Frontend: Reports page with quick ranges (This month / Last 3 months / Last 6 months / This year — each picks a sensible grouping), From/To dates, Daily/Weekly/Monthly switch, 4 stat cards, Income vs Expenses bar chart, "Total saved over time" line chart, category chart + table, income-by-source table, a details table with totals, and CSV download.
+- Charts: renamed `MonthlyTrendChart` → `IncomeExpenseChart` so the dashboard and reports share it; added `SavingsChart` (violet line with a dashed zero line).
+
+**Decisions**
+- Weeks start on Monday (database `TruncWeek`).
+- Limit of 400 periods per report so a daily report over many years can't produce a huge response.
+- Savings rate is shown as "-" when there is no income (can't divide by zero).
+
+**Verified**
+- `pytest`: 61 passed. Live check against the dev server (weekly report + "range too long" error). Frontend builds; not checked in a real browser yet.
+
+**Next:** Phase 8 — Settings (profile, change password, currency, delete account).

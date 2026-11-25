@@ -104,4 +104,26 @@ A budget is a spending limit for **one calendar month**. `category: ""` is the o
 ```
 `state`: `ok` (< 80%), `warning` (80–100%), `exceeded` (> 100%). The overall budget's `spent` is all expenses in the month.
 
-Planned: `reports/` (Phase 7).
+## Reports
+| Method | Path | Description |
+|---|---|---|
+| GET | `/reports/?period=monthly&date_from=2026-06-01&date_to=2026-11-25` | Income vs expenses grouped by day / week / month |
+
+**Query parameters:** `period` = `daily` · `weekly` (weeks start Monday) · `monthly` (default); `date_from` / `date_to` as `YYYY-MM-DD` (default: first day of the month 5 months ago → today). At most 400 periods (`400` error otherwise, e.g. a daily report over several years). `date_from` must not be after `date_to`.
+
+Response:
+```json
+{
+  "period": "weekly", "date_from": "2026-11-01", "date_to": "2026-11-25",
+  "totals": { "income": "2000.00", "expenses": "75.00", "savings": "1925.00",
+              "savings_rate": 96.2,            // % of income saved; null when there is no income
+              "average_expenses": "15.00" },   // per day/week/month in the range
+  "series": [                                   // every period in the range, empty ones are 0
+    { "start": "2026-10-26", "label": "26 Oct", "full_label": "Week of 26 Oct 2026",
+      "income": "2000.00", "expenses": "0.00", "savings": "2000.00", "cumulative_savings": "2000.00" }
+  ],
+  "categories":     [ { "category": "food", "label": "Food", "total": "75.00", "percent": 100.0 } ],
+  "income_sources": [ { "source": "salary", "label": "Salary", "total": "2000.00", "percent": 100.0 } ]
+}
+```
+Only transactions inside `date_from`–`date_to` are counted, even when the first/last week extends past them.
