@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from django.db.models import Sum
-from django.db.models.functions import TruncMonth
+from django.db.models.functions import TruncDay, TruncMonth, TruncWeek
 from django.utils import timezone
 from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from transactions.models import Expense, Income
@@ -126,5 +127,143 @@ def dashboard_summary(request):
             "recent_transactions": recent[:RECENT_COUNT],
             "category_breakdown": category_breakdown,
             "monthly_trend": monthly_trend,
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Reports: GET /api/reports/?period=daily|weekly|monthly&date_from=YYYY-MM-DD&date_to=YYYY-MM-DD
+# ---------------------------------------------------------------------------
+
+PERIODS = {
+    "daily": TruncDay,
+    "weekly": TruncWeek,  # weeks start on Monday
+    "monthly": TruncMonth,
+}
+MAX_BUCKETS = 400  # e.g. daily reports can cover about a year
+
+
+def bucket_start(day, period):
+    if period == "monthly":
+        return day.replace(day=1)
+    if period == "weekly":
+        return day - timedelta(days=day.weekday())
+    return day
+
+
+def next_bucket(day, period):
+    if period == "monthly":
+        return month_start(day, -1)
+    if period == "weekly":
+        return day + timedelta(days=7)
+    return day + timedelta(days=1)
+
+
+def bucket_labels(day, period):
+    """(short label for the chart axis, full label for tooltips/tables)"""
+    if period == "monthly":
+        return day.strftime("%b"), day.strftime("%B %Y")
+    if period == "weekly":
+        return f"{day.day} {day:%b}", f"Week of {day.day} {day:%b %Y}"
+    return f"{day.day} {day:%b}", f"{day.day} {day:%b %Y}"
+
+
+def parse_date_param(request, name, default):
+    value = request.query_params.get(name)
+    if not value:
+        return default
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        raise ValidationError({name: "Enter a date in the format YYYY-MM-DD."})
+
+
+def breakdown(queryset, field, choices, grand_total):
+    labels = dict(choices)
+    rows = queryset.values(field).annotate(total=Sum("amount")).order_by("-total")
+    return [
+        {
+            field: row[field],
+            "label": labels.get(row[field], row[field]),
+            "total": money(row["total"]),
+            "percent": round(float(row["total"] / grand_total * 100), 1) if grand_total else 0.0,
+        }
+        for row in rows
+    ]
+
+
+@api_view(["GET"])
+def report(request):
+    """Income vs expenses grouped by day/week/month, plus category/source breakdowns and savings."""
+    today = timezone.localdate()
+    period = request.query_params.get("period", "monthly")
+    if period not in PERIODS:
+        raise ValidationError({"period": "Choose daily, weekly or monthly."})
+
+    date_to = parse_date_param(request, "date_to", today)
+    date_from = parse_date_param(request, "date_from", month_start(today, 5))  # default: last 6 months
+    if date_from > date_to:
+        raise ValidationError({"date_from": "Start date must be before the end date."})
+
+    # list every bucket in the range (so empty days/weeks/months still show as 0)
+    buckets = []
+    current = bucket_start(date_from, period)
+    while current <= date_to:
+        buckets.append(current)
+        if len(buckets) > MAX_BUCKETS:
+            raise ValidationError({"date_from": f"Date range is too long for a {period} report. Pick a shorter range or a bigger period."})
+        current = next_bucket(current, period)
+
+    incomes = Income.objects.filter(user=request.user, date__gte=date_from, date__lte=date_to)
+    expenses = Expense.objects.filter(user=request.user, date__gte=date_from, date__lte=date_to)
+
+    trunc = PERIODS[period]
+
+    def grouped(queryset):
+        rows = queryset.annotate(bucket=trunc("date")).values("bucket").annotate(total=Sum("amount"))
+        return {row["bucket"]: row["total"] for row in rows}
+
+    income_by_bucket = grouped(incomes)
+    expense_by_bucket = grouped(expenses)
+
+    series = []
+    running_savings = Decimal("0")
+    for start in buckets:
+        inc = income_by_bucket.get(start, Decimal("0"))
+        exp = expense_by_bucket.get(start, Decimal("0"))
+        running_savings += inc - exp
+        short_label, full_label = bucket_labels(start, period)
+        series.append(
+            {
+                "start": start,
+                "label": short_label,
+                "full_label": full_label,
+                "income": money(inc),
+                "expenses": money(exp),
+                "savings": money(inc - exp),
+                "cumulative_savings": money(running_savings),
+            }
+        )
+
+    total_income = total(incomes)
+    total_expenses = total(expenses)
+    savings = total_income - total_expenses
+
+    return Response(
+        {
+            "period": period,
+            "date_from": date_from,
+            "date_to": date_to,
+            "totals": {
+                "income": money(total_income),
+                "expenses": money(total_expenses),
+                "savings": money(savings),
+                # share of income that was saved, e.g. 25.0 means 25%
+                "savings_rate": round(float(savings / total_income * 100), 1) if total_income else None,
+                "average_expenses": money(total_expenses / len(buckets)),  # per day/week/month
+            },
+            "series": series,
+            "categories": breakdown(expenses, "category", Expense.Category.choices, total_expenses),
+            "income_sources": breakdown(incomes, "source", Income.Source.choices, total_income),
         }
     )
