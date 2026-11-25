@@ -164,3 +164,10 @@ def test_copy_budgets_to_next_month(api, alice, bob):
 def test_copy_validation(api):
     assert api.post("/api/budgets/copy/", {"from_month": "2026-11", "to_month": "2026-11"}, format="json").status_code == 400
     assert api.post("/api/budgets/copy/", {"from_month": "bad", "to_month": "2026-11"}, format="json").status_code == 400
+
+
+def test_budget_limits(api):
+    res = api.post("/api/budgets/", {"month": "1999-12", "category": "", "amount": "10"}, format="json")
+    assert res.status_code == 400
+    res = api.post("/api/budgets/", {"month": "2026-11", "category": "", "amount": "10.999"}, format="json")
+    assert res.data["amount"] == ["Use at most 2 decimal places."]

@@ -14,3 +14,16 @@ export function applyFieldErrors(setError, fields, fieldMap = {}) {
     setError(fieldMap[key] ?? key, { type: 'server', message })
   }
 }
+
+// same limits as backend/transactions/fields.py
+export const MAX_AMOUNT = 1_000_000_000
+export const EARLIEST_DATE = '2000-01-01'
+
+export const amountField = z
+  .string()
+  .trim()
+  .min(1, 'Amount is required')
+  .refine((v) => !isNaN(Number(v)), 'Enter a valid amount, e.g. 12.50')
+  .refine((v) => Number(v) > 0, 'Amount must be greater than 0')
+  .refine((v) => Number(v) <= MAX_AMOUNT, 'Amount is too large (max 1,000,000,000)')
+  .refine((v) => /^\d*(\.\d{0,2})?$/.test(v), 'Use at most 2 decimal places')

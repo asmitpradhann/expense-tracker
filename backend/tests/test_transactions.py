@@ -159,3 +159,36 @@ def test_filters_search_and_total(api, alice, bob):
 
     res = api.get("/api/expenses/", {"min_amount": "10", "ordering": "amount"})
     assert [r["amount"] for r in res.data["results"]] == ["10.00", "20.00"]
+
+
+# --- Phase 9: stricter limits ---
+
+@pytest.mark.parametrize(
+    "amount, message",
+    [
+        ("12.345", "Use at most 2 decimal places."),
+        ("1000000000.01", "Amount is too large (max 1,000,000,000)."),
+        ("99999999999999", "Amount is too large (max 1,000,000,000)."),
+        ("abc", "Enter a valid amount, e.g. 12.50."),
+    ],
+)
+def test_amount_limits_have_friendly_messages(api, amount, message):
+    res = api.post("/api/expenses/", expense_payload(amount=amount), format="json")
+    assert res.status_code == 400
+    assert res.data["amount"] == [message]
+
+
+def test_largest_amount_allowed(api):
+    assert api.post("/api/expenses/", expense_payload(amount="1000000000"), format="json").status_code == 201
+
+
+def test_date_before_2000_rejected(api):
+    res = api.post("/api/incomes/", {"source": "salary", "amount": "5", "date": "1999-12-31"}, format="json")
+    assert res.status_code == 400
+    assert res.data["date"] == ["Date must be in the year 2000 or later."]
+
+
+def test_description_too_long_rejected(api):
+    res = api.post("/api/expenses/", expense_payload(description="x" * 256), format="json")
+    assert res.status_code == 400
+    assert "description" in res.data

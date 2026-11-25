@@ -5,17 +5,14 @@ import { z } from 'zod'
 import { parseApiError } from '../../api/client'
 import { EXPENSE_CATEGORIES } from '../../utils/constants'
 import { formatMonth } from '../../utils/format'
-import { applyFieldErrors } from '../../utils/validation'
+import { amountField, applyFieldErrors } from '../../utils/validation'
 import Alert from '../ui/Alert'
 import Button from '../ui/Button'
 import { Input, Select } from '../ui/Input'
 
 const schema = z.object({
   category: z.string(),
-  amount: z
-    .string()
-    .min(1, 'Amount is required')
-    .refine((v) => !isNaN(Number(v)) && Number(v) > 0, 'Amount must be greater than 0'),
+  amount: amountField,
 })
 
 // add / edit a budget. `usedCategories` = categories that already have a budget this month

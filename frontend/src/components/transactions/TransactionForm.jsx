@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { parseApiError } from '../../api/client'
 import { PAYMENT_METHODS } from '../../utils/constants'
 import { todayISO } from '../../utils/format'
-import { applyFieldErrors } from '../../utils/validation'
+import { amountField, applyFieldErrors, EARLIEST_DATE } from '../../utils/validation'
 import Alert from '../ui/Alert'
 import Button from '../ui/Button'
 import { Input, Select } from '../ui/Input'
@@ -13,14 +13,12 @@ import { Input, Select } from '../ui/Input'
 function makeSchema(config) {
   const fields = {
     [config.typeField]: z.string().min(1, `Please choose a ${config.typeLabel.toLowerCase()}`),
-    amount: z
-      .string()
-      .min(1, 'Amount is required')
-      .refine((v) => !isNaN(Number(v)) && Number(v) > 0, 'Amount must be greater than 0'),
+    amount: amountField,
     date: z
       .string()
       .min(1, 'Date is required')
-      .refine((v) => v <= todayISO(), 'Date cannot be in the future'),
+      .refine((v) => v <= todayISO(), 'Date cannot be in the future')
+      .refine((v) => v >= EARLIEST_DATE, 'Date must be in the year 2000 or later'),
     description: z.string().max(255, 'Max 255 characters'),
   }
   if (config.showPaymentMethod) fields.payment_method = z.string().min(1, 'Please choose a payment method')
@@ -75,7 +73,7 @@ export default function TransactionForm({ config, item, onSave, onCancel }) {
         error={errors.amount?.message}
         {...register('amount')}
       />
-      <Input label="Date" type="date" max={todayISO()} error={errors.date?.message} {...register('date')} />
+      <Input label="Date" type="date" min={EARLIEST_DATE} max={todayISO()} error={errors.date?.message} {...register('date')} />
       {config.showPaymentMethod && (
         <Select
           label="Payment Method"
@@ -87,6 +85,7 @@ export default function TransactionForm({ config, item, onSave, onCancel }) {
       <Input
         label="Description (optional)"
         placeholder="e.g. Lunch with friends"
+        maxLength={255}
         error={errors.description?.message}
         {...register('description')}
       />

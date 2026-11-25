@@ -1,7 +1,8 @@
 from datetime import date, datetime
-from decimal import Decimal
 
 from rest_framework import serializers
+
+from transactions.fields import EARLIEST_DATE, AmountField
 
 from .models import Budget
 
@@ -18,9 +19,12 @@ class MonthField(serializers.Field):
 
     def to_internal_value(self, data):
         try:
-            return parse_month(data)
+            month = parse_month(data)
         except (TypeError, ValueError):
             self.fail("invalid")
+        if month < EARLIEST_DATE:
+            raise serializers.ValidationError("Month must be in the year 2000 or later.")
+        return month
 
     def to_representation(self, value: date):
         return value.strftime("%Y-%m")
@@ -28,12 +32,7 @@ class MonthField(serializers.Field):
 
 class BudgetSerializer(serializers.ModelSerializer):
     month = MonthField()
-    amount = serializers.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        min_value=Decimal("0.01"),
-        error_messages={"min_value": "Amount must be greater than 0."},
-    )
+    amount = AmountField()
     category_display = serializers.SerializerMethodField()
 
     class Meta:
