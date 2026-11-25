@@ -4,7 +4,7 @@ import { tokens } from './tokens'
 const baseURL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
 
 // Single axios instance for the whole app.
-const api = axios.create({ baseURL })
+const api = axios.create({ baseURL, timeout: 15000 }) // give up after 15 seconds
 
 // Attach the access token to every request.
 api.interceptors.request.use((config) => {
@@ -61,11 +61,18 @@ api.interceptors.response.use(
   },
 )
 
-/** Turn a DRF error response into a readable message (+ field errors for forms). */
+/** Turn an API error into a readable message (+ field errors for forms). */
 export function parseApiError(error, fallback = 'Something went wrong. Please try again.') {
-  const data = error?.response?.data
-  if (!error?.response) return { message: 'Cannot reach the server. Check your connection.', fields: {} }
-  if (!data || typeof data !== 'object') return { message: fallback, fields: {} }
+  if (error?.code === 'ECONNABORTED') return { message: 'The server is taking too long to respond. Please try again.', fields: {} }
+  if (!error?.response) return { message: 'Cannot reach the server. Check your internet connection.', fields: {} }
+
+  const { status, data } = error.response
+  // non-JSON responses (e.g. an HTML error page from a proxy)
+  if (!data || typeof data !== 'object') {
+    if (status >= 500) return { message: 'The server had a problem. Please try again in a moment.', fields: {} }
+    return { message: fallback, fields: {} }
+  }
+
   const fields = {}
   let message = data.detail || null
   for (const [key, value] of Object.entries(data)) {
@@ -74,7 +81,10 @@ export function parseApiError(error, fallback = 'Something went wrong. Please tr
     if (key === 'non_field_errors') message = message || text
     else fields[key] = text
   }
-  return { message: message || (Object.keys(fields).length ? null : fallback), fields }
+  if (!message && Object.keys(fields).length === 0) {
+    message = status === 403 ? "You don't have permission to do that." : status === 404 ? 'Not found.' : fallback
+  }
+  return { message, fields }
 }
 
 export default api
