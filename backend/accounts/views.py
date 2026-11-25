@@ -8,10 +8,14 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .currencies import CURRENCIES
 from .serializers import (
+    ChangePasswordSerializer,
+    DeleteAccountSerializer,
     EmailTokenObtainPairSerializer,
     LogoutSerializer,
     PasswordResetConfirmSerializer,
@@ -26,6 +30,12 @@ User = get_user_model()
 def tokens_for(user):
     refresh = RefreshToken.for_user(user)
     return {"access": str(refresh.access_token), "refresh": str(refresh)}
+
+
+def logout_everywhere(user):
+    """Blacklist every refresh token of this user, so all devices have to log in again."""
+    for token in OutstandingToken.objects.filter(user=user):
+        BlacklistedToken.objects.get_or_create(token=token)
 
 
 class RegisterView(generics.CreateAPIView):
@@ -107,4 +117,37 @@ class PasswordResetConfirmView(APIView):
         user = serializer.validated_data["user"]
         user.set_password(serializer.validated_data["new_password"])
         user.save(update_fields=["password"])
+        logout_everywhere(user)  # someone else may have had access, so end all sessions
         return Response({"detail": "Your password has been reset. You can now log in."})
+
+
+class ChangePasswordView(APIView):
+    """Change password (needs the current one). Other devices are logged out;
+    this device gets new tokens so it stays logged in."""
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        user = request.user
+        user.set_password(serializer.validated_data["new_password"])
+        user.save(update_fields=["password"])
+        logout_everywhere(user)
+        return Response({"detail": "Password changed.", **tokens_for(user)})
+
+
+class DeleteAccountView(APIView):
+    """Permanently delete the account and all of its incomes, expenses and budgets."""
+
+    def post(self, request):
+        serializer = DeleteAccountSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        logout_everywhere(request.user)  # old refresh tokens must stop working
+        request.user.delete()  # related records are removed by on_delete=CASCADE
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CurrencyListView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response([{"code": code, "name": name} for code, name in CURRENCIES])

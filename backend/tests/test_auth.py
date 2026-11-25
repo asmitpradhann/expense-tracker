@@ -49,6 +49,7 @@ def test_register_rejects_duplicate_email(api, user):
 def test_register_rejects_weak_password(api):
     res = api.post("/api/auth/register/", {"email": "weak@example.com", "password": "12345678"}, format="json")
     assert res.status_code == 400
+    assert "password" in res.data  # error is attached to the field, so the form can show it there
 
 
 # --- Login / me / refresh / logout ---
