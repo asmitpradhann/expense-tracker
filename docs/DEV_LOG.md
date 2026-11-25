@@ -171,3 +171,13 @@
 - Run through the manual checklist in a real browser (layout, charts, mobile view, dark mode) — not possible from this environment.
 
 **Next:** Phase 11 — Deployment (Render + Vercel).
+
+## 2026-11-25 — Small UI tweaks (after Phase 10)
+
+**Changed**
+- Light/dark switch is now a sun/moon icon button (sidebar, login pages, mobile top bar next to "Menu", Settings → Appearance).
+- Change Password in Settings is collapsed by default ("▸ Show" / "▾ Hide"), with Cancel; closes itself after a successful change. 2 new tests (45 Vitest total).
+
+**Status:** code is ready for deployment. Manual browser checklist (`docs/TESTING.md`) still not done by the user.
+
+**Next:** Phase 11 — Deployment: gunicorn + whitenoise + dj-database-url, prod security settings, `render.yaml`, `NUM_PROXIES=1`, SMTP (Gmail App Password), CORS/CSRF from env; `vercel.json` SPA rewrite + `VITE_API_URL`; `docs/DEPLOYMENT.md`; user creates Render/Vercel accounts, sets env vars, creates superuser on Render.
