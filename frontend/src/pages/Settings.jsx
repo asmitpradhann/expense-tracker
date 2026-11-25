@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/layout/ThemeToggle'
 import DeleteAccount from '../components/settings/DeleteAccount'
 import PasswordForm from '../components/settings/PasswordForm'
 import ProfileForm from '../components/settings/ProfileForm'
@@ -6,7 +7,7 @@ import PageHeader from '../components/ui/PageHeader'
 import { useTheme } from '../context/ThemeContext'
 
 export default function Settings() {
-  const { theme, toggleTheme } = useTheme()
+  const { theme } = useTheme()
 
   return (
     <>
@@ -16,11 +17,13 @@ export default function Settings() {
         <PasswordForm />
 
         <Card title="Appearance">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={theme === 'dark'} onChange={toggleTheme} className="size-4" />
-            Dark mode
-          </label>
-          <p className="mt-1 text-xs text-gray-500">Saved on this device.</p>
+          <div className="flex items-center gap-3 text-sm">
+            <ThemeToggle className="border border-gray-300 dark:border-gray-600" />
+            <span>
+              {theme === 'dark' ? 'Dark' : 'Light'} mode is on. Click the icon to switch.
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-gray-500">Saved on this device.</p>
         </Card>
 
         <DeleteAccount />

@@ -14,13 +14,16 @@ export default function MobileNav() {
     <header className="sticky top-0 z-30 bg-gray-800 text-gray-200 lg:hidden">
       <div className="flex items-center justify-between px-4 py-3 text-white">
         <Logo />
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="rounded border border-gray-600 px-3 py-1 text-sm"
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? 'Close' : 'Menu'}
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle className="text-gray-300" />
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="rounded border border-gray-600 px-3 py-1 text-sm"
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -39,12 +42,9 @@ export default function MobileNav() {
           ))}
           <div className="mt-2 flex items-center justify-between border-t border-gray-700 px-4 pt-3 text-sm">
             <span className="truncate text-gray-400">{user?.email}</span>
-            <div className="flex items-center gap-3">
-              <ThemeToggle className="text-gray-300" />
-              <button onClick={logout} className="rounded bg-gray-700 px-3 py-1 hover:bg-red-600">
-                Logout
-              </button>
-            </div>
+            <button onClick={logout} className="rounded bg-gray-700 px-3 py-1 hover:bg-red-600">
+              Logout
+            </button>
           </div>
         </nav>
       )}
