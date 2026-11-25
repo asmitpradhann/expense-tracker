@@ -30,7 +30,7 @@ cp .env.example .env             # then set SECRET_KEY and DATABASE_URL
 python manage.py migrate
 python manage.py createsuperuser # optional, for /admin
 python manage.py runserver       # http://localhost:8000
-pytest                           # run tests
+pytest                           # run backend tests (see docs/TESTING.md)
 ```
 
 ### 3. Frontend
@@ -39,10 +39,13 @@ cd frontend
 npm install
 cp .env.example .env             # VITE_API_URL=http://localhost:8000/api
 npm run dev                      # http://localhost:5173
+npm test                         # run frontend tests
 ```
 
 ## Documentation
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [API reference](docs/API.md)
+- [Testing guide + manual checklist](docs/TESTING.md)
+- [Postman collection](docs/postman/expense-tracker.postman_collection.json)
 - [Development log](docs/DEV_LOG.md)

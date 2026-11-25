@@ -154,3 +154,20 @@
 - `pytest`: 87 passed. Frontend builds; not yet checked in a real browser.
 
 **Next:** Phase 10 — Testing (frontend tests with Vitest + React Testing Library, Postman collection, full manual run-through).
+
+## 2026-11-25 — Phase 10: Testing
+
+**Built**
+- Frontend testing: Vitest 5 + React Testing Library + jsdom (`npm test`). 43 tests: formatting helpers, amount/password rules, `parseApiError`, Login page, route guards, TransactionForm.
+- Backend: measured coverage with `pytest-cov` (97% → 99%). Added `test_edge_cases.py` for the gaps it showed: user manager (missing email, superuser), logging out someone else's token, invalid logout token, 409 on database conflict, `__str__` methods. Removed a leftover empty `accounts/tests.py`. 94 backend tests.
+- Postman collection (`docs/postman/`) with 33 requests; Register/Login/Refresh save tokens into collection variables automatically.
+- `docs/TESTING.md`: how to run everything, what each test file covers, and a manual browser checklist.
+
+**Verified**
+- pytest: 94 passed, 99% coverage. Vitest: 43 passed. Frontend builds.
+- Replayed the Postman collection against the dev server with a small script (Newman couldn't be downloaded here): all 28 requests returned the expected status; the 5 one-off requests (change password, reset confirm, logout, delete account, forgot password) are covered by pytest instead.
+
+**Still to do by hand**
+- Run through the manual checklist in a real browser (layout, charts, mobile view, dark mode) — not possible from this environment.
+
+**Next:** Phase 11 — Deployment (Render + Vercel).
