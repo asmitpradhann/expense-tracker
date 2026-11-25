@@ -109,6 +109,16 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
+    # Limits for endpoints that can be used to guess passwords or spam emails.
+    # Counted per IP address for logged-out users.
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "10/min",
+        "register": "10/hour",
+        "password_reset": "5/hour",
+    },
+    # Number of proxies in front of the app (Render has 1) so the real client IP is used.
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=None),
 }
 
 SIMPLE_JWT = {
@@ -128,3 +138,11 @@ EMAIL_BACKEND = env(
 )
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Expense Tracker <noreply@expense-tracker.local>")
 FRONTEND_URL = env("FRONTEND_URL")
+
+# Errors are written to the console (Render shows these in its log viewer).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+}
