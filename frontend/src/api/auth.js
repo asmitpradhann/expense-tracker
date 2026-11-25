@@ -7,4 +7,8 @@ export const authApi = {
   me: () => api.get('/auth/me/').then((r) => r.data),
   requestPasswordReset: (email) => api.post('/auth/password-reset/', { email }).then((r) => r.data),
   confirmPasswordReset: (payload) => api.post('/auth/password-reset/confirm/', payload).then((r) => r.data),
+  updateMe: (data) => api.patch('/auth/me/', data).then((r) => r.data),
+  currencies: () => api.get('/auth/currencies/').then((r) => r.data),
+  changePassword: (payload) => api.post('/auth/change-password/', payload).then((r) => r.data),
+  deleteAccount: (password) => api.post('/auth/delete-account/', { password }),
 }
